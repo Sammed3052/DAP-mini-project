@@ -1,0 +1,11 @@
+flask
+pandas
+scikit-learn
+matplotlib
+seaborn
+numpy
+flask-login
+bcrypt
+
+# pip install -r requirements.txt#
+# python utils/model_trainer.py #

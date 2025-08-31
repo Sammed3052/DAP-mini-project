@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction - IPL Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+       * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .prediction-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+            text-decoration: none;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #45b7b0;
+        }
+
+        .prediction-form {
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            color: #fff;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 12px;
+            background: #4ecdc4;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .submit-button:hover {
+            background: #45b7b0;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.5em;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2em;
+            }
+
+            .form-group label {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="prediction-container">
+        <h2>Make a Prediction</h2>
+        <a href="{{ url_for('dashboard') }}" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+
+        <div class="prediction-form">
+            <form action="{{ url_for('predict') }}" method="POST">
+                <!-- Team 1 Dropdown -->
+                <div class="form-group">
+                    <label for="team1">Team 1</label>
+                    <select id="team1" name="team1" required>
+                        <option value="" disabled selected>Choose Team 1</option>
+                        {% for team_id, team_name in teams.items() %}
+                        <option value="{{ team_id }}" {% if team1 == team_id %}selected{% endif %}>{{ team_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Team 2 Dropdown -->
+                <div class="form-group">
+                    <label for="team2">Team 2</label>
+                    <select id="team2" name="team2" required>
+                        <option value="" disabled selected>Choose Team 2</option>
+                        {% for team_id, team_name in teams.items() %}
+                        <option value="{{ team_id }}" {% if team2 == team_id %}selected{% endif %}>{{ team_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Venue Dropdown -->
+                <div class="form-group">
+                    <label for="venue">Venue</label>
+                    <select id="venue" name="venue" required>
+                        <option value="" disabled selected>Choose the Venue</option>
+                        {% for venue_id, venue_name in venues.items() %}
+                        <option value="{{ venue_id }}" {% if venue == venue_id %}selected{% endif %}>{{ venue_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Team 1 Rank -->
+                <div class="form-group">
+                    <label for="team1_rank">Team 1 Rank</label>
+                    <input type="number" id="team1_rank" name="team1_rank" placeholder="Enter Team 1 Rank" value="{{ team1_rank }}" required>
+                </div> 
+
+                <!-- Team 2 Rank -->
+                <div class="form-group">
+                    <label for="team2_rank">Team 2 Rank</label>
+                    <input type="number" id="team2_rank" name="team2_rank" placeholder="Enter Team 2 Rank" value="{{ team2_rank }}" required>
+                </div>
+
+                <!-- Team 1 Win Rate -->
+                <div class="form-group">
+                    <label for="team1_win_rate">Team 1 Win Rate</label>
+                    <input type="number" id="team1_win_rate" name="team1_win_rate" placeholder="Enter Team 1 Win Rate" value="{{ team1_win_rate }}" required>
+                </div> 
+
+                <!-- Team 2 Win Rate -->
+                <div class="form-group">
+                    <label for="team2_win_rate">Team 2 Win Rate</label>
+                    <input type="number" id="team2_win_rate" name="team2_win_rate" placeholder="Enter Team 2 Win Rate" value="{{ team2_win_rate }}" required>
+                </div>
+
+                <!-- Venue Advantage -->
+                <div class="form-group">
+                    <label for="venue_advantage">Venue Advantage</label>
+                    <input type="number" id="venue_advantage" name="venue_advantage" placeholder="Enter Venue Advantage" value="{{ venue_advantage }}" required>
+                </div>
+
+                <!-- Injuries -->
+                <div class="form-group">
+                    <label for="injuries">Injuries</label>
+                    <input type="number" id="injuries" name="injuries" placeholder="Enter Number of Injuries" value="{{ injuries }}" required>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-button">Predict</button>
+
+                <!-- Clear Button -->
+                <button type="button" class="submit-button" onclick="clearForm()" style="background: #ff6b6b; margin-top: 10px;">Clear Form</button>
+            </form>
+
+            <!-- Result Display -->
+            {% if result %}
+            <div class="result">
+                <h3>Prediction The Winning Team Is: {{ result }}</h3>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+    <script>
+        // JavaScript function to clear the form
+        function clearForm() {
+            document.getElementById("team1").value = "";
+            document.getElementById("team2").value = "";
+            document.getElementById("venue").value = "";
+            document.getElementById("team1_rank").value = "";
+            document.getElementById("team2_rank").value = "";
+            document.getElementById("team1_win_rate").value = "";
+            document.getElementById("team2_win_rate").value = "";
+            document.getElementById("venue_advantage").value = "";
+            document.getElementById("injuries").value = "";
+        }
+    </script>
+</body>
+</html>

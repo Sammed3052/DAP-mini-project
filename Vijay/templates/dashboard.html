@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - IPL Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .logout-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+            text-decoration: none;
+            font-size: 1.1em;
+            transition: color 0.3s ease;
+        }
+
+        .logout-link:hover {
+            color: #ff4757;
+        }
+
+        .visualizations {
+            margin-top: 30px;
+        }
+
+        .visualizations h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .visualizations img {
+            width: 100%;
+            max-width: 600px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .no-data {
+            font-size: 1.2em;
+            color: #ddd;
+            text-align: center;
+        }
+
+        .prediction-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .prediction-section h3 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .prediction-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #4ecdc4;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .prediction-link:hover {
+            background: #45b7b0;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            h2 {
+                font-size: 2em;
+            }
+
+            .visualizations h3, .prediction-section h3 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h2>Welcome to the Dashboard</h2>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout <i class="fas fa-sign-out-alt"></i></a>
+
+        <div class="visualizations">
+            <h3>Data Visualizations</h3>
+            {% if plots %}
+                <img src="data:image/png;base64,{{ plots['result_dist'] }}" alt="Win/Loss Distribution">
+                <img src="data:image/png;base64,{{ plots['correlation_heatmap'] }}" alt="Feature Correlation Heatmap">
+            {% else %}
+                <p class="no-data">No data available for visualizations.</p>
+            {% endif %}
+        </div>
+
+        <div class="prediction-section">
+            <h3>Make a Prediction</h3>
+            <a href="{{ url_for('predict') }}" class="prediction-link">Go to Prediction</a>
+        </div>
+    </div>
+</body>
+</html>

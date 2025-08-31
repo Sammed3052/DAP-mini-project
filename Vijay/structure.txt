@@ -1,0 +1,18 @@
+sports-prediction-project/
+│
+├── app.py
+├── requirements.txt
+├── data/
+│   ├── historical_sports_data.csv
+│   └── trained_model.pkl
+├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   └── prediction.html
+├── static/
+│   └── styles.css
+└── utils/
+    ├── data_loader.py
+    └── model_trainer.py
